@@ -1,0 +1,138 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Background circle -->
+    <path
+        android:pathData="M 100,100 m -95,0 a 95,95 0 1,0 190,0 a 95,95 0 1,0 -190,0"
+        android:strokeColor="#E8E8E8"
+        android:strokeWidth="2"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- House outline -->
+    <path
+        android:pathData="M 60,95 L 100,55 L 140,95"
+        android:strokeColor="#1A3A52"
+        android:strokeWidth="2"
+        android:fillColor="@android:color/transparent"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- House walls -->
+    <path
+        android:pathData="M 70,95 L 70,130 L 130,130 L 130,95 Z"
+        android:strokeColor="#1A3A52"
+        android:strokeWidth="2"
+        android:fillColor="@android:color/transparent"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Roof detail -->
+    <path
+        android:pathData="M 65,95 L 100,60 L 135,95"
+        android:strokeColor="#2E5F8A"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- Door (converted from rect) -->
+    <path
+        android:pathData="M92,110 L108,110 L108,130 L92,130 Z"
+        android:strokeColor="#1A3A52"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- Door handle (converted from circle) -->
+    <path
+        android:pathData="M106.5,120 A1.5,1.5 0 1,0 103.5,120 A1.5,1.5 0 1,0 106.5,120"
+        android:fillColor="#1A3A52" />
+
+    <!-- Windows (left side) converted from rect -->
+    <path
+        android:pathData="M75,100 L82,100 L82,107 L75,107 Z"
+        android:strokeColor="#1A3A52"
+        android:strokeWidth="1"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- Windows (right side) converted from rect -->
+    <path
+        android:pathData="M118,100 L125,100 L125,107 L118,107 Z"
+        android:strokeColor="#1A3A52"
+        android:strokeWidth="1"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- Wrench left -->
+    <group>
+        <path
+            android:pathData="M 65,130 Q 60,125 55,130"
+            android:strokeColor="#2E5F8A"
+            android:strokeWidth="2.5"
+            android:fillColor="@android:color/transparent"
+            android:strokeLineCap="round" />
+        <!-- small circle converted to path -->
+        <path
+            android:pathData="M55,136 A3,3 0 1,0 49,136 A3,3 0 1,0 55,136"
+            android:fillColor="#2E5F8A" />
+    </group>
+
+    <!-- Wrench right -->
+    <group>
+        <path
+            android:pathData="M 135,130 Q 140,125 145,130"
+            android:strokeColor="#2E5F8A"
+            android:strokeWidth="2.5"
+            android:fillColor="@android:color/transparent"
+            android:strokeLineCap="round" />
+        <!-- small circle converted to path -->
+        <path
+            android:pathData="M145,136 A3,3 0 1,0 139,136 A3,3 0 1,0 145,136"
+            android:fillColor="#2E5F8A" />
+    </group>
+
+    <!-- Gears (converted circles to paths) -->
+    <group>
+        <path
+            android:pathData="M83,112 A3,3 0 1,0 77,112 A3,3 0 1,0 83,112"
+            android:fillColor="#2E5F8A" />
+        <path
+            android:pathData="M84.5,112 A4.5,4.5 0 1,0 75.5,112 A4.5,4.5 0 1,0 84.5,112"
+            android:strokeColor="#2E5F8A"
+            android:strokeWidth="0.8"
+            android:fillColor="@android:color/transparent" />
+    </group>
+
+    <group>
+        <path
+            android:pathData="M123,112 A3,3 0 1,0 117,112 A3,3 0 1,0 123,112"
+            android:fillColor="#2E5F8A" />
+        <path
+            android:pathData="M124.5,112 A4.5,4.5 0 1,0 115.5,112 A4.5,4.5 0 1,0 124.5,112"
+            android:strokeColor="#2E5F8A"
+            android:strokeWidth="0.8"
+            android:fillColor="@android:color/transparent" />
+    </group>
+
+    <!-- Circuit lines -->
+    <path
+        android:pathData="M 50,85 L 65,85 M 135,85 L 150,85 M 50,140 L 65,140 M 135,140 L 150,140"
+        android:strokeColor="#B0B0B0"
+        android:strokeWidth="0.8"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- Circuit dots converted to tiny paths -->
+    <path
+        android:pathData="M48,85 A1.5,1.5 0 1,0 44,85 A1.5,1.5 0 1,0 48,85"
+        android:fillColor="#B0B0B0" />
+    <path
+        android:pathData="M152,85 A1.5,1.5 0 1,0 148,85 A1.5,1.5 0 1,0 152,85"
+        android:fillColor="#B0B0B0" />
+    <path
+        android:pathData="M48,140 A1.5,1.5 0 1,0 44,140 A1.5,1.5 0 1,0 48,140"
+        android:fillColor="#B0B0B0" />
+    <path
+        android:pathData="M152,140 A1.5,1.5 0 1,0 148,140 A1.5,1.5 0 1,0 152,140"
+        android:fillColor="#B0B0B0" />
+
+</vector>
