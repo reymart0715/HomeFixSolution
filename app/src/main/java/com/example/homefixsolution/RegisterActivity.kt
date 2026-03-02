@@ -1,47 +1,38 @@
 package com.example.homefixsolution
 
 import android.app.DatePickerDialog
+import android.content.Intent
 import android.os.Bundle
-import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.homefixsolution.ui.theme.HomeFixSolutionTheme
 import java.util.Calendar
 
@@ -51,7 +42,7 @@ class RegisterActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             HomeFixSolutionTheme {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFE9E9E9)) {
                     RegisterScreen()
                 }
             }
@@ -60,275 +51,235 @@ class RegisterActivity : ComponentActivity() {
 }
 
 @Composable
-fun RegisterScreen() {
+fun RegisterScreen(viewModel: RegisterViewModel = viewModel()) {
     val context = LocalContext.current
+    val mainScrollState = rememberScrollState()
 
-    // Step state: 1 = name+birth+number step, 2 = account step
-    val step = remember { mutableStateOf(1) }
+    // Observe ViewModel State
+    val step = viewModel.step.intValue
+    val firstName = viewModel.firstName.value
+    val middleName = viewModel.middleName.value
+    val lastName = viewModel.lastName.value
+    val birthdate = viewModel.birthdate.value
+    val mobileNumber = viewModel.mobileNumber.value
+    val email = viewModel.email.value
+    val password = viewModel.password.value
+    val verifyPassword = viewModel.verifyPassword.value
+    
+    val passwordVisible = viewModel.passwordVisible.value
+    val verifyPasswordVisible = viewModel.verifyPasswordVisible.value
 
-    // Step 1 fields
-    val firstName = remember { mutableStateOf("") }
-    val middleName = remember { mutableStateOf("") }
-    val lastName = remember { mutableStateOf("") }
-    val birthdate = remember { mutableStateOf("") }
-    val number = remember { mutableStateOf("") }
+    val errorMessage = viewModel.errorMessage.value
+    val registrationSuccess = viewModel.registrationSuccess.value
 
-    // Step 2 fields
-    val email = remember { mutableStateOf("") }
-    val password = remember { mutableStateOf("") }
-    val verifyPassword = remember { mutableStateOf("") }
-
-    // Date picker helper
     val calendar = Calendar.getInstance()
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    // Side Effects
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            viewModel.resetError() 
+        }
+    }
+
+    LaunchedEffect(registrationSuccess) {
+        if (registrationSuccess) {
+            Toast.makeText(context, "Registered successfully", Toast.LENGTH_SHORT).show()
+            context.startActivity(Intent(context, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK })
+            (context as? ComponentActivity)?.finish()
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFE9E9E9)),
+        contentAlignment = Alignment.TopCenter
+    ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .verticalScroll(mainScrollState),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Logo
             Image(
-                painter = painterResource(id = R.drawable.homefixsolution_logo),
-                contentDescription = "HomeFixSolution Logo",
-                modifier = Modifier.size(120.dp)
+                painter = painterResource(id = R.drawable.main_logo),
+                contentDescription = "Logo",
+                modifier = Modifier.fillMaxWidth(1.0f),
+                contentScale = ContentScale.FillWidth
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Card container resembling the design
             Card(
                 modifier = Modifier
-                    .width(320.dp),
-                shape = RoundedCornerShape(16.dp),
+                    .fillMaxWidth()
+                    .offset(y = (-50).dp),
+                shape = RoundedCornerShape(25.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    if (step.value == 1) {
-                        // Step 1: First/Middle/Last/Birthdate/Number
-                        OutlinedTextField(
-                            value = firstName.value,
-                            onValueChange = { firstName.value = it },
-                            label = { Text(text = "First Name") },
-                            singleLine = true,
-                            maxLines = 1,
-                            minLines = 1,
-                            textStyle = TextStyle(fontSize = 14.sp),
-                            colors = OutlinedTextFieldDefaults.colors(),
-                            modifier = Modifier
-                                .width(280.dp)
-                                .height(56.dp)
-                        )
+                Column(
+                    modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 20.dp),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    when (step) {
+                        1 -> {
+                            // Part 1: Basic Info
+                            RegisterLabelText("First Name")
+                            RegisterInputField(firstName, { viewModel.firstName.value = it }, capitalization = KeyboardCapitalization.Words)
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                            RegisterLabelText("Middle Name (Optional)")
+                            RegisterInputField(middleName, { viewModel.middleName.value = it }, capitalization = KeyboardCapitalization.Words)
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                        OutlinedTextField(
-                            value = middleName.value,
-                            onValueChange = { middleName.value = it },
-                            label = { Text(text = "Middle Name") },
-                            singleLine = true,
-                            maxLines = 1,
-                            minLines = 1,
-                            textStyle = TextStyle(fontSize = 14.sp),
-                            colors = OutlinedTextFieldDefaults.colors(),
-                            modifier = Modifier
-                                .width(280.dp)
-                                .height(56.dp)
-                        )
+                            RegisterLabelText("Last Name")
+                            RegisterInputField(lastName, { viewModel.lastName.value = it }, capitalization = KeyboardCapitalization.Words)
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        OutlinedTextField(
-                            value = lastName.value,
-                            onValueChange = { lastName.value = it },
-                            label = { Text(text = "Last Name") },
-                            singleLine = true,
-                            maxLines = 1,
-                            minLines = 1,
-                            textStyle = TextStyle(fontSize = 14.sp),
-                            colors = OutlinedTextFieldDefaults.colors(),
-                            modifier = Modifier
-                                .width(280.dp)
-                                .height(56.dp)
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // Birthdate field: read-only text field that shows DatePicker on click
-                        OutlinedTextField(
-                            value = birthdate.value,
-                            onValueChange = { /* read-only */ },
-                            label = { Text(text = "Birthdate") },
-                            readOnly = true,
-                            singleLine = true,
-                            maxLines = 1,
-                            minLines = 1,
-                            textStyle = TextStyle(fontSize = 14.sp),
-                            colors = OutlinedTextFieldDefaults.colors(),
-                            modifier = Modifier
-                                .width(280.dp)
-                                .height(56.dp)
-                                .clickable {
-                                    val year = calendar.get(Calendar.YEAR)
-                                    val month = calendar.get(Calendar.MONTH)
-                                    val day = calendar.get(Calendar.DAY_OF_MONTH)
-                                    DatePickerDialog(context, { _, y, m, d ->
-                                        // format mm/dd/yyyy
-                                        val mm = (m + 1).toString().padStart(2, '0')
-                                        val dd = d.toString().padStart(2, '0')
-                                        birthdate.value = "${mm}/${dd}/${y}"
-                                    }, year, month, day).show()
-                                }
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        OutlinedTextField(
-                            value = number.value,
-                            onValueChange = { number.value = it },
-                            label = { Text(text = "Number") },
-                            singleLine = true,
-                            maxLines = 1,
-                            minLines = 1,
-                            textStyle = TextStyle(fontSize = 14.sp),
-                            colors = OutlinedTextFieldDefaults.colors(),
-                            modifier = Modifier
-                                .width(280.dp)
-                                .height(56.dp)
-                        )
-
-                        Spacer(modifier = Modifier.height(18.dp))
-
-                        Row(
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 6.dp)
-                        ) {
-                            Button(
-                                onClick = {
-                                    // BACK -> finish activity
-                                    (context as? ComponentActivity)?.finish()
-                                },
-                                modifier = Modifier.width(120.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.Black),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(text = "BACK", color = Color.White)
+                            RegisterLabelText("Birthdate")
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                OutlinedTextField(
+                                    value = birthdate, onValueChange = { }, modifier = Modifier.fillMaxWidth().height(52.dp),
+                                    readOnly = true, enabled = false, shape = RoundedCornerShape(10.dp),
+                                    trailingIcon = { Image(painterResource(id = R.drawable.date_logo), null, modifier = Modifier.size(20.dp)) },
+                                    colors = OutlinedTextFieldDefaults.colors(disabledBorderColor = Color(0xFFCCCCCC), disabledTextColor = Color.Black, disabledContainerColor = Color(0xFFF9F9F9)),
+                                    singleLine = true, textStyle = TextStyle(fontSize = 14.sp)
+                                )
+                                Box(modifier = Modifier.matchParentSize().clickable {
+                                    val datePickerDialog = DatePickerDialog(context, { _, y, m, d ->
+                                        val selectedDate = Calendar.getInstance().apply { set(y, m, d) }
+                                        val today = Calendar.getInstance()
+                                        var age = today.get(Calendar.YEAR) - selectedDate.get(Calendar.YEAR)
+                                        if (today.get(Calendar.DAY_OF_YEAR) < selectedDate.get(Calendar.DAY_OF_YEAR)) age--
+                                        
+                                        if (age < 16) Toast.makeText(context, "You must be atleast 16 years old", Toast.LENGTH_SHORT).show()
+                                        else viewModel.birthdate.value = "${(m + 1).toString().padStart(2, '0')}/${d.toString().padStart(2, '0')}/$y"
+                                    }, 2010, calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
+                                    val maxCalendar = Calendar.getInstance().apply { set(2010, 11, 31) }
+                                    datePickerDialog.datePicker.maxDate = maxCalendar.timeInMillis
+                                    datePickerDialog.show()
+                                })
                             }
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                            Button(
-                                onClick = {
-                                    // Validation: require first, last, birthdate, and number
-                                    if (firstName.value.trim().isEmpty() || lastName.value.trim().isEmpty() || birthdate.value.trim().isEmpty() || number.value.trim().isEmpty()) {
-                                        Toast.makeText(context, "Please complete all personal details", Toast.LENGTH_SHORT).show()
-                                    } else {
-                                        step.value = 2
-                                    }
-                                },
-                                modifier = Modifier.width(120.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.Black),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(text = "NEXT", color = Color.White)
+                            RegisterLabelText("Mobile")
+                            OutlinedTextField(
+                                value = mobileNumber,
+                                onValueChange = { if (it.all { char -> char.isDigit() } && it.length <= 11) viewModel.mobileNumber.value = it },
+                                modifier = Modifier.fillMaxWidth().height(52.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFFCCCCCC), unfocusedBorderColor = Color(0xFFDDDDDD), focusedContainerColor = Color(0xFFF9F9F9), unfocusedContainerColor = Color(0xFFF9F9F9)),
+                                singleLine = true, textStyle = TextStyle(fontSize = 14.sp)
+                            )
+
+                            Spacer(modifier = Modifier.height(28.dp))
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Button(onClick = { (context as? ComponentActivity)?.finish() }, colors = ButtonDefaults.buttonColors(containerColor = Color.Black), shape = RoundedCornerShape(10.dp), modifier = Modifier.width(115.dp).height(46.dp)) {
+                                    Text("BACK", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                                Button(onClick = {
+                                    viewModel.onNextStep1()
+                                }, colors = ButtonDefaults.buttonColors(containerColor = Color.Black), shape = RoundedCornerShape(10.dp), modifier = Modifier.width(115.dp).height(46.dp)) {
+                                    Text("NEXT", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
                             }
                         }
-
-                    } else {
-                        // Step 2: Email / Password / Verify Password
-                        OutlinedTextField(
-                            value = email.value,
-                            onValueChange = { email.value = it },
-                            label = { Text(text = "Create Email") },
-                            singleLine = true,
-                            maxLines = 1,
-                            minLines = 1,
-                            textStyle = TextStyle(fontSize = 14.sp),
-                            colors = OutlinedTextFieldDefaults.colors(),
-                            modifier = Modifier
-                                .width(280.dp)
-                                .height(56.dp)
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        OutlinedTextField(
-                            value = password.value,
-                            onValueChange = { password.value = it },
-                            label = { Text(text = "Create Password") },
-                            singleLine = true,
-                            maxLines = 1,
-                            minLines = 1,
-                            textStyle = TextStyle(fontSize = 14.sp),
-                            colors = OutlinedTextFieldDefaults.colors(),
-                            visualTransformation = PasswordVisualTransformation(),
-                            modifier = Modifier
-                                .width(280.dp)
-                                .height(56.dp)
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        OutlinedTextField(
-                            value = verifyPassword.value,
-                            onValueChange = { verifyPassword.value = it },
-                            label = { Text(text = "Verify Password") },
-                            singleLine = true,
-                            maxLines = 1,
-                            minLines = 1,
-                            textStyle = TextStyle(fontSize = 14.sp),
-                            colors = OutlinedTextFieldDefaults.colors(),
-                            visualTransformation = PasswordVisualTransformation(),
-                            modifier = Modifier
-                                .width(280.dp)
-                                .height(56.dp)
-                        )
-
-                        Spacer(modifier = Modifier.height(18.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Button(
-                                onClick = {
-                                    // Validate fields
-                                    val emailText = email.value.trim()
-                                    val pass = password.value
-                                    val passVerify = verifyPassword.value
-
-                                    if (emailText.isEmpty() || pass.isEmpty() || passVerify.isEmpty()) {
-                                        Toast.makeText(context, "Please complete all fields", Toast.LENGTH_SHORT).show()
-                                        return@Button
+                        2 -> {
+                            // Part 2: Email Verification
+                            RegisterLabelText("Email")
+                            RegisterInputField(email, { viewModel.email.value = it })
+                            Spacer(modifier = Modifier.height(28.dp))
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Button(onClick = { viewModel.step.intValue = 1 }, colors = ButtonDefaults.buttonColors(containerColor = Color.Black), shape = RoundedCornerShape(10.dp), modifier = Modifier.width(115.dp).height(56.dp)) {
+                                    Text("BACK", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                                Button(onClick = {
+                                    if (viewModel.onNextStep2()) {
+                                        val intent = Intent(context, EmailVerificationActivity::class.java)
+                                        intent.putExtra("email", email.trim())
+                                        context.startActivity(intent)
+                                        viewModel.step.intValue = 3
                                     }
+                                }, colors = ButtonDefaults.buttonColors(containerColor = Color.Black), shape = RoundedCornerShape(10.dp), modifier = Modifier.width(115.dp).height(56.dp)) {
+                                    Text("SEND\nLINK", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, textAlign = TextAlign.Center)
+                                }
+                            }
+                        }
+                        3 -> {
+                            // Part 3: Passwords
+                            RegisterLabelText("Password (8-12 chars)")
+                            OutlinedTextField(
+                                value = password, onValueChange = { if (it.length <= 12) viewModel.password.value = it },
+                                modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(10.dp),
+                                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                trailingIcon = { IconButton(onClick = { viewModel.passwordVisible.value = !passwordVisible }) { Icon(painterResource(id = android.R.drawable.ic_menu_view), null, modifier = Modifier.size(20.dp)) } },
+                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFFCCCCCC), unfocusedBorderColor = Color(0xFFDDDDDD), focusedContainerColor = Color(0xFFF9F9F9), unfocusedContainerColor = Color(0xFFF9F9F9)),
+                                singleLine = true, textStyle = TextStyle(fontSize = 14.sp)
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                                    if (!Patterns.EMAIL_ADDRESS.matcher(emailText).matches()) {
-                                        Toast.makeText(context, "Enter a valid email", Toast.LENGTH_SHORT).show()
-                                        return@Button
-                                    }
+                            RegisterLabelText("Verify password")
+                            OutlinedTextField(
+                                value = verifyPassword, onValueChange = { if (it.length <= 12) viewModel.verifyPassword.value = it },
+                                modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(10.dp),
+                                visualTransformation = if (verifyPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                trailingIcon = { IconButton(onClick = { viewModel.verifyPasswordVisible.value = !verifyPasswordVisible }) { Icon(painterResource(id = android.R.drawable.ic_menu_view), null, modifier = Modifier.size(20.dp)) } },
+                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFFCCCCCC), unfocusedBorderColor = Color(0xFFDDDDDD), focusedContainerColor = Color(0xFFF9F9F9), unfocusedContainerColor = Color(0xFFF9F9F9)),
+                                singleLine = true, textStyle = TextStyle(fontSize = 14.sp)
+                            )
 
-                                    if (pass != passVerify) {
-                                        Toast.makeText(context, "Passwords do not match", Toast.LENGTH_SHORT).show()
-                                        return@Button
-                                    }
-
-                                    // Registration successful (placeholder)
-                                    Toast.makeText(context, "Registered successfully", Toast.LENGTH_SHORT).show()
-                                    (context as? ComponentActivity)?.finish()
-
-                                },
-                                modifier = Modifier.width(160.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.Black),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(text = "REGISTER", color = Color.White)
+                            Spacer(modifier = Modifier.height(28.dp))
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Button(onClick = { viewModel.step.intValue = 2 }, colors = ButtonDefaults.buttonColors(containerColor = Color.Black), shape = RoundedCornerShape(10.dp), modifier = Modifier.width(115.dp).height(46.dp)) {
+                                    Text("BACK", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                                Button(onClick = {
+                                    viewModel.register()
+                                }, colors = ButtonDefaults.buttonColors(containerColor = Color.Black), shape = RoundedCornerShape(10.dp), modifier = Modifier.width(115.dp).height(46.dp)) {
+                                    Text("CREATE", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
                             }
                         }
                     }
                 }
             }
+            Spacer(modifier = Modifier.height(60.dp))
         }
     }
+}
+
+@Composable
+fun RegisterLabelText(text: String) {
+    Text(
+        text = text,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = Color(0xFF444444),
+        modifier = Modifier.padding(bottom = 2.dp, start = 0.dp)
+    )
+}
+
+@Composable
+fun RegisterInputField(
+    value: String, 
+    onValueChange: (String) -> Unit, 
+    capitalization: KeyboardCapitalization = KeyboardCapitalization.None
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        shape = RoundedCornerShape(10.dp),
+        keyboardOptions = KeyboardOptions(capitalization = capitalization),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Color(0xFFCCCCCC),
+            unfocusedBorderColor = Color(0xFFDDDDDD),
+            focusedContainerColor = Color(0xFFF9F9F9),
+            unfocusedContainerColor = Color(0xFFF9F9F9)
+        ),
+        singleLine = true,
+        textStyle = TextStyle(fontSize = 14.sp, textAlign = TextAlign.Start)
+    )
 }
